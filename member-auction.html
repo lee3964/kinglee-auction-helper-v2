@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>成员拍卖出售物品的 Price Helper</title>
+    <meta name="application-name" content="成员拍卖出售物品的 Price Helper" />
+    <meta name="description" content="Settlement for items members sold at auction: 80% of each transaction price, converted to USD at the desk rate 0.155." />
+    <meta name="theme-color" content="#1b312b" />
+    <style>
+        @font-face {
+            font-family: "Familjen Grotesk";
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url("fonts/familjen-grotesk-latin.woff2") format("woff2");
+        }
+        @font-face {
+            font-family: "Fraunces";
+            font-style: normal;
+            font-weight: 100 900;
+            font-display: swap;
+            src: url("fonts/fraunces-latin.woff2") format("woff2");
+        }
+
+        :root {
+            --pine: #1b312b;
+            --pine-deep: #12241f;
+            --plaster: #e6dece;
+            --sheet: #f7f3ea;
+            --ink: #1c1916;
+            --muted: #5c564c;
+            --faint: #8a8174;
+            --line: #ddd3c3;
+            --brass: #8a6230;
+            --brass-deep: #68461d;
+            --oxblood: #8a3b32;
+            --oxblood-soft: #f8ece8;
+            --paper: #fffdf8;
+            --sans: "Familjen Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+            --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+            color-scheme: light;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--sans);
+            font-weight: 400;
+            font-synthesis: none;
+            color: var(--ink);
+            background:
+                linear-gradient(var(--pine), var(--pine)) left top / 100% 7px no-repeat,
+                var(--plaster);
+            padding: 28px 16px 40px;
+        }
+
+        .wrap {
+            max-width: 740px;
+            margin: 0 auto;
+        }
+
+        .sheet {
+            background: var(--sheet);
+            border: 1px solid #d5cbb8;
+            border-radius: 22px;
+            box-shadow: 0 18px 44px rgba(48, 36, 16, 0.08);
+            padding: 28px 22px 22px;
+        }
+
+        .back {
+            margin: 0 0 14px;
+            font-size: 0.92rem;
+        }
+
+        .back a {
+            color: var(--brass-deep);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back a:hover { text-decoration: underline; }
+
+        .back a:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        header.mast { margin-bottom: 22px; }
+
+        h1 {
+            margin: 0;
+            font-family: "Fraunces", "Iowan Old Style", Palatino, Georgia, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+            font-weight: 560;
+            font-optical-sizing: auto;
+            font-size: clamp(1.7rem, 4.4vw, 2.35rem);
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+            color: var(--pine);
+        }
+
+        .lede {
+            margin: 10px 0 0;
+            max-width: 38rem;
+            color: var(--muted);
+            font-size: 1.02rem;
+            line-height: 1.45;
+        }
+
+        .rule {
+            height: 0;
+            margin: 18px 0 0;
+            border: 0;
+            border-top: 2px solid var(--pine);
+            box-shadow: 0 4px 0 var(--brass);
+        }
+
+        .cart-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 26px 0 12px;
+        }
+
+        .cart-head h2 {
+            margin: 0;
+            font-family: var(--sans);
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .count {
+            color: var(--faint);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.92rem;
+        }
+
+        #emptyCart {
+            margin: 0 0 12px;
+            padding: 14px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            color: var(--muted);
+            background: rgba(255, 253, 248, 0.55);
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas:
+                "idx price remove"
+                "settle settle settle";
+            gap: 8px 10px;
+            align-items: center;
+            margin: 0 0 10px;
+            padding: 12px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .item-label {
+            grid-area: idx;
+            width: 1.8rem;
+            font-family: var(--serif);
+            font-weight: 560;
+            font-size: 1.15rem;
+            color: var(--brass);
+            text-align: center;
+        }
+
+        .price-field {
+            grid-area: price;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            background: var(--sheet);
+            border: 1px solid #d9d0c2;
+            border-radius: 10px;
+            padding-right: 12px;
+        }
+
+        .price-field:focus-within {
+            border-color: var(--pine);
+            box-shadow: 0 0 0 3px rgba(27, 49, 43, 0.12);
+        }
+
+        .item-price {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            padding: 12px 8px 12px 12px;
+            font-family: var(--sans);
+            font-size: 1.05rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+        }
+
+        .item-price:focus { outline: none; }
+
+        .item-price::placeholder { color: #b3aa9c; }
+
+        .unit {
+            flex-shrink: 0;
+            color: var(--faint);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+        }
+
+        .settle-info {
+            grid-area: settle;
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.35;
+        }
+
+        .cart-item.has-settlement .settle-info { color: var(--brass-deep); }
+
+        .remove-btn {
+            grid-area: remove;
+            width: 44px;
+            height: 44px;
+            border: 1px solid #e4cfc9;
+            border-radius: 10px;
+            background: var(--paper);
+            color: var(--oxblood);
+            font-size: 1.35rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover,
+        .remove-btn:focus-visible {
+            background: var(--oxblood-soft);
+            border-color: #e0b2aa;
+        }
+
+        .remove-btn:focus-visible {
+            outline: 2px solid var(--oxblood);
+            outline-offset: 2px;
+        }
+
+        #add-item {
+            width: 100%;
+            margin: 4px 0 0;
+            padding: 14px 16px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--pine);
+            color: #f6f1e6;
+            font-family: var(--sans);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #add-item:hover { background: var(--pine-deep); }
+
+        #add-item:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 3px;
+        }
+
+        #add-item:disabled {
+            background: #cfc6b8;
+            color: #6f685e;
+            cursor: not-allowed;
+        }
+
+        .formula {
+            margin-top: 14px;
+            border-top: 1px solid var(--line);
+            padding-top: 10px;
+        }
+
+        .formula ol {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .formula li {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 7px 0;
+            border-bottom: 1px solid #eee6d8;
+            font-size: 0.92rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .formula li span:last-child {
+            color: var(--brass-deep);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .ledger {
+            margin-top: 22px;
+            padding: 6px 6px 6px;
+            background: #efe8db;
+            border-radius: 18px;
+        }
+
+        .totals {
+            margin: 0;
+            padding: 12px 12px 4px;
+        }
+
+        .totals div {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            padding: 7px 0;
+        }
+
+        .totals dt {
+            margin: 0;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .totals dd {
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .bill {
+            margin-top: 8px;
+            padding: 16px 16px 14px;
+            border-radius: 14px;
+            background: var(--pine);
+            color: #f4ecdc;
+        }
+
+        .bill-label {
+            margin: 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #d9c7a4;
+        }
+
+        .bill-amount {
+            margin: 4px 0 0;
+            font-family: var(--serif);
+            font-weight: 620;
+            font-optical-sizing: auto;
+            font-size: clamp(2.15rem, 8vw, 3.15rem);
+            letter-spacing: -0.03em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            color: #f3e2bc;
+        }
+
+        .bill-amount .currency {
+            margin-right: 2px;
+            font-size: 0.62em;
+            color: #e7d3a4;
+        }
+
+        .footnote {
+            margin: 14px 4px 0;
+            color: var(--faint);
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+        @media (min-width: 720px) {
+            body { padding: 40px 24px 56px; }
+            .sheet { padding: 36px 36px 28px; }
+            .cart-item {
+                grid-template-columns: auto minmax(180px, 1fr) minmax(180px, 1.1fr) auto;
+                grid-template-areas: "idx price settle remove";
+                gap: 12px;
+            }
+            .settle-info { padding-left: 4px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .sheet { box-shadow: none; border: 0; }
+            .back, .remove-btn, #add-item { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <article class="sheet">
+            <p class="back"><a href="index.html">← Kinglee Auction Price Helper</a></p>
+            <header class="mast">
+                <h1><span lang="zh-Hans">成员拍卖出售物品的</span> Price Helper</h1>
+                <p class="lede">Enter the transaction price of each item a member sold. Settlement is 80% of that price, then converted to US dollars at the same desk rate.</p>
+                <hr class="rule" />
+            </header>
+
+            <div class="cart-head">
+                <h2>Sold items</h2>
+                <p class="count"><span id="itemCount">0</span> / 10</p>
+            </div>
+            <p id="emptyCart" hidden>No sold items yet. Add an item to calculate the settlement.</p>
+            <div id="cart"></div>
+            <button type="button" id="add-item">+ Add Item</button>
+
+            <div class="formula">
+                <ol>
+                    <li><span>Settlement</span><span>transaction price × 80%</span></li>
+                    <li><span>Exchange rate</span><span>1 CNY = 0.155 USD</span></li>
+                </ol>
+            </div>
+
+            <section class="ledger" aria-label="Settlement">
+                <dl class="totals">
+                    <div>
+                        <dt>Total transaction (CNY)</dt>
+                        <dd id="sumPrices">0.00</dd>
+                    </div>
+                    <div>
+                        <dt>Settlement (CNY)</dt>
+                        <dd id="sumSettlement">0.00</dd>
+                    </div>
+                </dl>
+                <div class="bill">
+                    <p class="bill-label">Settlement (USD)</p>
+                    <p class="bill-amount"><span class="currency">$</span><span id="totalUSD">0.00</span></p>
+                </div>
+            </section>
+            <p class="footnote">Up to 10 sold items. Each settlement is 80% of its transaction price. USD uses the desk rate 0.155, the same constant as the main Price Helper.</p>
+        </article>
+    </main>
+
+<script>
+// Desk rate. Same constant as index.html. Totals multiply by this and never by a fetched quote.
+const FIXED_CNY_TO_USD = 0.155;
+const SETTLEMENT_RATE = 0.8;
+
+const moneyFmt = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+function money(n) {
+    return moneyFmt.format(Number.isFinite(n) ? n : 0);
+}
+
+function priceOf(el) {
+    const raw = Number(el.value);
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
+function update() {
+    let sumPrices = 0, sumSettlement = 0;
+    document.querySelectorAll(".item-price").forEach(el => {
+        const price = priceOf(el);
+        const settlement = price * SETTLEMENT_RATE;
+        sumPrices += price;
+        sumSettlement += settlement;
+        const row = el.closest(".cart-item");
+        const info = row.querySelector(".settle-info");
+        if (price > 0) {
+            info.textContent = `Settlement: 80% · ${money(settlement)} CNY`;
+            row.classList.add("has-settlement");
+        } else {
+            info.textContent = "Settlement: —";
+            row.classList.remove("has-settlement");
+        }
+    });
+
+    const usd = sumSettlement * FIXED_CNY_TO_USD;
+
+    document.getElementById("sumPrices").textContent = money(sumPrices);
+    document.getElementById("sumSettlement").textContent = money(sumSettlement);
+    document.getElementById("totalUSD").textContent = money(usd);
+
+    const rows = document.querySelectorAll(".cart-item");
+    rows.forEach((row, i) => {
+        const n = i + 1;
+        row.querySelector(".item-label").textContent = String(n);
+        row.querySelector(".item-price").setAttribute("aria-label", `Item ${n} transaction price in CNY`);
+        row.querySelector(".remove-btn").setAttribute("aria-label", `Remove item ${n}`);
+    });
+    document.getElementById("itemCount").textContent = String(rows.length);
+    document.getElementById("emptyCart").hidden = rows.length !== 0;
+    const add = document.getElementById("add-item");
+    const full = rows.length >= 10;
+    add.disabled = full;
+    add.textContent = full ? "List is full (10 items)" : "+ Add Item";
+}
+
+function addRow(shouldFocus) {
+    const count = document.querySelectorAll(".cart-item").length;
+    if (count >= 10) return alert("Max 10 items");
+
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+        <span class="item-label"></span>
+        <div class="price-field">
+            <input type="number" class="item-price" placeholder="0.00" min="0" step="0.01" inputmode="decimal" autocomplete="off">
+            <span class="unit">CNY</span>
+        </div>
+        <p class="settle-info">Settlement: —</p>
+        <button type="button" class="remove-btn" aria-label="Remove item"><span aria-hidden="true">×</span></button>
+    `;
+
+    div.querySelector(".remove-btn").onclick = () => { div.remove(); update(); };
+
+    const input = div.querySelector(".item-price");
+    input.addEventListener("input", update);
+    input.addEventListener("wheel", () => input.blur(), { passive: true });
+
+    document.getElementById("cart").appendChild(div);
+    update();
+    if (shouldFocus) input.focus();
+}
+
+document.getElementById("add-item").onclick = () => addRow(true);
+
+addRow(false);
+</script>
+</body>
+</html>

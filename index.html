@@ -373,6 +373,69 @@
             line-height: 1.4;
         }
 
+        .entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0;
+            padding: 16px 16px 16px 18px;
+            text-decoration: none;
+            color: inherit;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--brass);
+            border-radius: 14px;
+        }
+
+        .entry:hover {
+            border-color: #c9b28a;
+            border-left-color: var(--brass-deep);
+            background: #fffdf8;
+        }
+
+        .entry:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 3px;
+        }
+
+        .entry-copy { min-width: 0; }
+
+        .entry-kicker {
+            display: block;
+            margin: 0 0 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--brass-deep);
+        }
+
+        .entry-title {
+            display: block;
+            font-family: "Fraunces", "Iowan Old Style", Palatino, Georgia, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+            font-weight: 560;
+            font-size: 1.28rem;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            color: var(--pine);
+        }
+
+        .entry-note {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.35;
+        }
+
+        .entry-go {
+            flex-shrink: 0;
+            color: var(--brass-deep);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -398,7 +461,7 @@
         @media print {
             body { background: white; padding: 0; }
             .sheet { box-shadow: none; border: 0; }
-            .remove-btn, #add-item, .schedule { display: none; }
+            .remove-btn, #add-item, .schedule, .entry { display: none; }
         }
     </style>
 </head>
@@ -410,6 +473,15 @@
                 <p class="lede">Price each lot, apply the per-item fee, and read the bill in US dollars.</p>
                 <hr class="rule" />
             </header>
+
+            <a class="entry" href="member-auction.html">
+                <span class="entry-copy">
+                    <span class="entry-kicker">Member auction sold items</span>
+                    <span class="entry-title"><span lang="zh-Hans">成员拍卖出售物品的</span> Price Helper</span>
+                    <span class="entry-note">Settlement is 80% of the transaction price.</span>
+                </span>
+                <span class="entry-go" aria-hidden="true">Open →</span>
+            </a>
 
             <div class="cart-head">
                 <h2>Shopping cart</h2>
