@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>成员拍卖出售物品的 Price Helper</title>
     <meta name="application-name" content="成员拍卖出售物品的 Price Helper" />
-    <meta name="description" content="Settlement for items members sold at auction: 80% of each transaction price, converted to USD at the desk rate 0.155." />
+    <meta name="description" content="Settlement for items members sold at auction is 80% of each transaction price, shown in CNY and US dollars." />
     <meta name="theme-color" content="#1b312b" />
     <style>
         @font-face {
@@ -415,7 +415,7 @@
             <p class="back"><a href="index.html">← Kinglee Auction Price Helper</a></p>
             <header class="mast">
                 <h1><span lang="zh-Hans">成员拍卖出售物品的</span> Price Helper</h1>
-                <p class="lede">Enter the transaction price of each item a member sold. Settlement is 80% of that price, then converted to US dollars at the same desk rate.</p>
+                <p class="lede">Enter the transaction price of each item a member sold. Settlement is 80% of that price, shown in CNY and US dollars.</p>
                 <hr class="rule" />
             </header>
 
@@ -430,7 +430,6 @@
             <div class="formula">
                 <ol>
                     <li><span>Settlement</span><span>transaction price × 80%</span></li>
-                    <li><span>Exchange rate</span><span>1 CNY = 0.155 USD</span></li>
                 </ol>
             </div>
 
@@ -450,7 +449,7 @@
                     <p class="bill-amount"><span class="currency">$</span><span id="totalUSD">0.00</span></p>
                 </div>
             </section>
-            <p class="footnote">Up to 10 sold items. Each settlement is 80% of its transaction price. USD uses the desk rate 0.155, the same constant as the main Price Helper.</p>
+            <p class="footnote">Up to 10 sold items. Each settlement is 80% of its transaction price.</p>
         </article>
     </main>
 
