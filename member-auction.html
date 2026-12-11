@@ -454,8 +454,8 @@
     </main>
 
 <script>
-// Desk rate. Same constant as index.html. Totals multiply by this and never by a fetched quote.
-const FIXED_CNY_TO_USD = 0.155;
+// Member settlement desk rate. Separate from the buyer calculator. Totals multiply by this and never by a fetched quote.
+const FIXED_CNY_TO_USD = 0.148;
 const SETTLEMENT_RATE = 0.8;
 
 const moneyFmt = new Intl.NumberFormat("en-US", {
