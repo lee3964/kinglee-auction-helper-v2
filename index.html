@@ -373,6 +373,27 @@
             line-height: 1.4;
         }
 
+        .quiet-entry {
+            margin: 6px 4px 0;
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+
+        .quiet-entry a {
+            color: var(--faint);
+            font-family: "Familjen Grotesk", "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+            font-weight: 400;
+            text-decoration: none;
+        }
+
+        .quiet-entry a:hover { text-decoration: underline; }
+
+        .quiet-entry a:focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 3px;
+            border-radius: 2px;
+        }
+
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -398,7 +419,7 @@
         @media print {
             body { background: white; padding: 0; }
             .sheet { box-shadow: none; border: 0; }
-            .remove-btn, #add-item, .schedule { display: none; }
+            .remove-btn, #add-item, .schedule, .quiet-entry { display: none; }
         }
     </style>
 </head>
@@ -452,6 +473,7 @@
                 </div>
             </section>
             <p class="footnote">Up to 10 lots. Each lot is charged on its own tier.</p>
+            <p class="quiet-entry"><a href="member-auction.html">Price Helper for Member Auction Sales</a></p>
         </article>
     </main>
 
